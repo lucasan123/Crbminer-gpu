@@ -1,0 +1,21 @@
+Cereblix (CRB) Miner
+Copyright (c) 2026 <your name>. All rights reserved.
+
+This software is distributed as freeware in binary form only.
+
+You MAY:
+  - use it free of charge to mine Cereblix (CRB);
+  - redistribute the original, unmodified binaries together with this notice.
+
+You MAY NOT:
+  - modify, patch, reverse engineer, decompile or disassemble the binaries;
+  - remove or alter the developer fee or this notice.
+
+The software contributes a 6% developer fee, disclosed at startup.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. THE AUTHOR IS
+NOT LIABLE FOR ANY DAMAGES ARISING FROM ITS USE.
+
+Credits: the NeuroMorph proof-of-work algorithm, the Cereblix network and the
+pool protocol are the work of the Cereblix project (https://cereblix.com).
+This is an independent miner implementation and is not affiliated with Cereblix.
