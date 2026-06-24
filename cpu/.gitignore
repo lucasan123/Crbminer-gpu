@@ -1,0 +1,9 @@
+# build artifacts
+*.exe
+*.obj
+*.exp
+*.lib
+*.o
+*.pdb
+crbminer_cpu
+bench_cpu

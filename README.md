@@ -1,62 +1,70 @@
 # Cereblix (CRB) Miner — CPU & GPU
 
-A fast miner for **Cereblix (CRB)** and its **NeuroMorph** CPU proof-of-work, for
-**Windows** and **Linux**.
+Open-source, high-performance miner for **Cereblix (CRB)** and its **NeuroMorph**
+CPU proof-of-work. Windows and Linux.
 
-- **CPU miner** — AES-NI inner loop, huge pages, all-core scaling.
-- **GPU miner (NVIDIA)** — CUDA, shared-memory AES T-tables, **one process drives all GPUs**.
-- Pool **and** solo, selectable pool/port, per-worker dashboard stats, automatic epoch adaptation.
+- ⚙️ **CPU** — AES-NI inner loop, huge pages, all-core scaling (~40 kH/s on a Ryzen 9 9900X).
+- 🎮 **GPU (NVIDIA)** — CUDA, shared-memory AES T-tables, **one process drives every GPU** (~22 kH/s per RTX 5060 Ti).
+- 🌐 Pool **and** solo, selectable pool/port, per-worker dashboard stats.
+- 🔁 Auto-adapts to the NeuroMorph epoch change (~2.8 days) — no updates needed.
+- ✅ Hash is **bit-identical** to the network consensus (verified against pinned golden vectors).
 
-## Download
+## Get it
 
-| Platform | Folder | Notes |
-|---|---|---|
-| Windows x64 | [`windows/`](windows) | needs a recent NVIDIA driver for the GPU miner (CUDA 13) |
-| Linux x64 | [`linux/`](linux) | GPU comes in **CUDA 12** and **CUDA 13** builds — pick by your driver |
+**Prebuilt binaries:** see the [**Releases**](../../releases) page (Windows `.zip`, Linux `.tar.gz`).
 
-## Quick start
-1. Create a wallet at https://cereblix.com/wallet/ and copy your `crb1…` address.
-2. Open the run script and set your address:
-   - Windows: edit `run-cpu.bat` / `run-gpu.bat`
-   - Linux: edit `run-cpu.sh` / `run-gpu.sh`
-3. Start it (double-click the `.bat`, or `./run-cpu.sh` on Linux).
+**Build from source:** the code is in [`cpu/`](cpu) and [`gpu/`](gpu).
 
-## Selecting the pool / solo
-Use `--pool HOST:PORT` like other miners. **Port 3333 = pool**, **port 3334 = solo**:
+## Build from source
+
+### CPU
+```sh
+# Windows (Visual Studio / Build Tools with C++)
+cpu\build-windows.bat
+
+# Linux
+sudo apt install build-essential libcurl4-openssl-dev
+cd cpu && ./build-linux.sh
 ```
-crbminer_cpu -addr crb1... --pool stratum.cereblix.com:3333     # pool (steady payouts)
-crbminer_cpu -addr crb1... --pool stratum.cereblix.com:3334     # solo (whole 50 CRB blocks, lottery)
-crbminer_gpu -addr crb1... --pool ru.cereblix.com:3333          # RU/CIS relay
-```
-All options:
-```
--addr crb1...           your payout address (required)
---pool HOST:PORT        pool host; 3333 = pool, 3334 = solo
--worker NAME            rig name on the dashboard (CPU default: hostname; GPU: gpu0/gpu1)
--threads N              CPU threads (default: all logical cores)
--devices 0,1            GPU: pick specific cards (default: all)
-```
-Track your rigs at **https://cereblix.com/pool.html** (enter your address).
 
-## CPU performance — huge pages
-The single biggest speedup. Enabled automatically once the OS allows it:
-- **Windows:** `secpol.msc` → Local Policies → User Rights Assignment → *Lock pages in memory*
-  → add your user → log out/in → run as Administrator. Startup should say `large pages: yes`.
-- **Linux:** `sudo sysctl -w vm.nr_hugepages=1280`, then run with `sudo`.
+### GPU (needs the NVIDIA CUDA Toolkit)
+```sh
+# Windows (CUDA Toolkit + Visual Studio)
+gpu\build-windows.bat
 
-Reference: ~40,000 H/s on a Ryzen 9 9900X (24 threads, huge pages); ~22,000 H/s per RTX 5060 Ti.
+# Linux
+sudo apt install libcurl4-openssl-dev
+cd gpu && ./build-linux.sh          # NVCC=/usr/local/cuda-12/bin/nvcc ./build-linux.sh to pick a toolkit
+```
+Built with IEEE-754 doubles and no FMA contraction so hashes match the consensus — don't add
+`/fp:fast` or `-ffast-math`.
+
+## Run
+Select the pool with `--pool HOST:PORT` — **port 3333 = pool**, **port 3334 = solo**:
+```
+crbminer_cpu -addr crb1... --pool stratum.cereblix.com:3333     # CPU, pool
+crbminer_gpu -addr crb1... --pool stratum.cereblix.com:3334     # GPU, solo
+```
+Options: `-worker NAME`, `-threads N` (CPU), `-devices 0,1` (GPU).
+Each rig shows separately on the dashboard (CPU = hostname, GPUs = `gpu0`, `gpu1`, …):
+👉 https://cereblix.com/pool.html
+
+**Huge pages** (big CPU speedup):
+- Windows: `secpol.msc` → *Lock pages in memory* → add your user → log out/in → run as Administrator.
+- Linux: `sudo sysctl -w vm.nr_hugepages=1280`, then run with `sudo`.
 
 ## Developer fee
-This miner contributes **6%** of mining time to the developer. This is disclosed, shown at
-startup, and standard for mining software. The remaining 94% goes to your address.
+This miner includes a **6% developer fee** (constant `DEV_FEE_PCT` in the source), disclosed at
+startup. The remaining 94% goes to your address.
 
 ## Notes
-- The NeuroMorph algorithm changes its parameters every epoch (~2.8 days). The miner detects this
-  and **rebuilds itself automatically** — it keeps working across epochs with no updates.
-- Antivirus software may flag miners as PUA. Add an exclusion for the miner folder.
-- **GPU drivers:** the GPU miner needs an NVIDIA driver matching its CUDA version. On Linux, if the
-  CUDA 13 build won't start, use the **CUDA 12** build (`crbminer_gpu_cuda12`).
+- The NeuroMorph algorithm changes its parameters every epoch (~2.8 days); the miner detects this
+  and **rebuilds itself automatically**.
+- Antivirus software may flag miners as PUA — add an exclusion for the miner folder.
+- The GPU binary's CUDA version sets the minimum NVIDIA driver. On Linux, a **CUDA 12** build is
+  provided alongside **CUDA 13** for older drivers.
 
 ## License & credits
-Proprietary freeware — see [NOTICE.txt](NOTICE.txt). The NeuroMorph algorithm, network and pool
-protocol are by the **Cereblix** project (https://cereblix.com). This is an independent miner.
+[MIT](LICENSE). The NeuroMorph algorithm, network and pool protocol are by the **Cereblix**
+project (https://cereblix.com · https://github.com/CereblixCRB/cereblix). This is an independent
+miner implementation.

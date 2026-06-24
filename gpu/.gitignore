@@ -1,0 +1,11 @@
+# build artifacts
+*.exe
+*.obj
+*.exp
+*.lib
+*.o
+*.pdb
+crbminer_gpu
+crbminer_gpu_cuda12
+crbminer_gpu_cuda13
+neuromorph_gpu
